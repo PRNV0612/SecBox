@@ -10,19 +10,22 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
 def detection_at_fpr(y_true, scores, target_fpr=0.01) -> tuple[float, float]:
     """Highest TPR achievable while FPR <= target_fpr, and the threshold used."""
     y_true = np.asarray(y_true)
-    order = np.argsort(-np.asarray(scores))
-    yt = y_true[order]
+    s = np.asarray(scores, dtype=float)
+    order = np.argsort(-s, kind="stable")
+    yt, ss = y_true[order], s[order]
     P, N = yt.sum(), (1 - yt).sum()
     tp = np.cumsum(yt)
     fp = np.cumsum(1 - yt)
+    # A real threshold can't split samples that share a score, so only the last
+    # position of each run of equal scores is a valid cut-off.
+    last_of_tie = np.r_[ss[1:] != ss[:-1], True]
     fpr = fp / max(N, 1)
     tpr = tp / max(P, 1)
-    ok = np.where(fpr <= target_fpr)[0]
+    ok = np.where(last_of_tie & (fpr <= target_fpr))[0]
     if len(ok) == 0:
         return 0.0, 1.0
     i = ok[-1]
-    thr = float(np.sort(scores)[::-1][i])
-    return float(tpr[i]), thr
+    return float(tpr[i]), float(ss[i])
 
 
 def evaluate(y_true, scores, threshold=0.5) -> dict:

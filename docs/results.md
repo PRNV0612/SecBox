@@ -1,10 +1,17 @@
-# SecBox — Evaluation
+# Results
 
-All numbers are produced by the scripts in `scripts/` and stored as JSON in
-`models/`. Metrics: accuracy, precision/recall/F1, ROC-AUC, and **detection rate
-at a fixed 1% false-positive rate (det@1%FPR)** — the operating point AV systems
-actually use. Measured on an Apple M-series Mac (10 cores, 16 GB) with the
-detonation sandbox in a 4-CPU/4-GB Podman VM.
+How well SecBox works, measured. Every number here comes from the scripts in
+`scripts/` and is stored as JSON in `models/` (`*_metrics.json`, `benchmark.json`),
+so it can be reproduced.
+
+**How to read the metrics.** Besides accuracy and ROC-AUC, the key number is
+**detection at a 1% false-positive rate (det@1%FPR)**: the share of malware caught
+when the threshold is set so only 1 in 100 clean files is wrongly flagged. That's
+the operating point real antivirus products tune for, because false alarms are
+expensive.
+
+Measured on an Apple Silicon Mac (10 cores, 16 GB), with the sandbox in a
+4-CPU / 4-GB Podman VM.
 
 ## 1. Static PE classifier (EMBOD: EMBER + BODMAS)
 
@@ -30,28 +37,57 @@ i.e. feature drift is negligible for classification.
 
 ## 2. Static ELF classifier
 
-Benign = compiled benignware (coreutils/util-linux/…) + binaries pulled from
-stock container images; malware = Labeled-Elfs (Mirai/BASHLITE/lightaidra),
-features extracted statically (never executed, then deleted). Restricted to
-**x86-64** (the only architecture with both classes, so the model cannot cheat
-on architecture). **Group-aware split**: compiler/opt variants of one program
-stay entirely in train or test.
+Benign = compiled benignware from Labeled-Elfs; malware = Labeled-Elfs families
+(BASHLITE, Mirai, lightaidra, pnscan), features extracted statically (never
+executed, then deleted). Restricted to **x86-64**, the only architecture with
+both classes, so the model can't cheat on architecture: 4,582 files, 814 malware.
 
-| Model | Accuracy | ROC-AUC | det@1%FPR |
+The dataset is **narrow on both sides**: the 814 malware come from only **5
+families**, and the 3,768 benign files from only **5 software packages**, each
+compiled many ways. So the evaluation is **leave-one-family-out (LOFO)**: each
+fold holds out one malware family entirely, plus a different fifth of the benign
+packages, trains on the rest, and scores the held-out files. Pooled over the 5
+folds, every file is scored once by a model that never saw its family or package.
+
+**Pooled LOFO results** (4,582 files):
+
+| Model | ROC-AUC | det@1%FPR | det@0.1%FPR | Accuracy | False positives |
+|---|---|---|---|---|---|
+| **RandomForest** (shipped) | **0.982** | **0.874** | **0.871** | 0.947 | **0 / 3,768** |
+| LightGBM | 0.851 | 0.614 | 0.584 | 0.892 | 186 / 3,768 |
+
+**Detection of each family when it was never seen in training** (score ≥ 0.5):
+
+| Held-out family | Files | RandomForest | LightGBM |
 |---|---|---|---|
-| LightGBM | 0.991 | 0.995 | 1.00 |
-| RandomForest | 0.952* | 1.000 | 1.00 |
+| BASHLITE 1.0 | 206 | 100% | 100% |
+| BASHLITE lizkebab | 206 | 100% | 100% |
+| Mirai | 201 | 79% | 47% |
+| lightaidra | 98 | 0% | 0% |
+| pnscan | 103 | 0% | 0% |
 
-\* RandomForest's accuracy/precision/recall at the default 0.5 threshold are
-degenerate under the 18% malware base rate (it ranks perfectly — AUC 1.0 — but
-its probabilities sit below 0.5); read det@1%FPR, not the 0.5-threshold numbers.
+**Benign binaries of other architectures** (3,651 ARM/AArch64 files the model
+never trained on): the shipped model flags **0.08%** of them (median score 0.0).
 
-**Caveat (reported honestly):** this task is *easy*. IoT-botnet ELFs are
-statically very unlike coreutils/server binaries (statically linked, few imports,
-distinctive strings), so near-perfect separation is expected and does **not**
-generalise to hard, modern, packed ELF malware. The PE result (large diverse
-dataset) is the meaningful static benchmark; the ELF result is a working
-demonstration on the data available.
+**What this means:**
+- SecBox's static ELF model reliably catches families **related to ones it has
+  seen** (the two BASHLITE groups share code), partly catches Mirai, and **misses
+  genuinely new families** (lightaidra, pnscan). With five training families, it
+  can't do better, and no static ELF result on this data should be read as
+  general ELF malware detection.
+- **RandomForest is used for ELF** because it generalises much better to unseen
+  families than LightGBM here, with no false positives. LightGBM stays the PE model,
+  where it is clearly better (section 1).
+- For new or unusual ELF malware, the sandbox's behaviour analysis (section 3) and
+  YARA are the stronger signals.
+
+> **Correction to an earlier version of this section.** It reported LightGBM
+> ROC-AUC 0.995 and det@1%FPR 1.00 on a group-aware random split. That split put
+> a single malware family (98 lightaidra samples) in the test set, and its
+> early-stopping validation set was 100% malware, so training kept **one tree**
+> that output only two possible scores. The figures were measured correctly but
+> said little about unseen families. The LOFO evaluation above replaces them, and
+> the detection-at-FPR metric now handles tied scores correctly.
 
 ## 3. Dynamic (behaviour) model
 
@@ -157,7 +193,7 @@ sandbox — far cheaper than VM sandboxes — while adding ML classification (ab
 from Cuckoo-style tools), gVisor kernel isolation, and explicit defenses for 2024–
 2025 attack vectors (io_uring/eBPF syscall-bypass blocking, container-fingerprint
 disguise, differential sandbox-evasion detection, and an adversarial-robustness
-study of the static model). Limitations are reported honestly: the ELF static task
-is easy, the random-split dynamic numbers are optimistic (see LOFO), and recon
+study of the static model). Limitations are reported honestly: the static ELF model,
+trained on only five malware families, misses genuinely new families (section 2), the random-split dynamic numbers are optimistic (see LOFO), and recon
 behaviour generalises poorly — which is exactly why SecBox fuses static, dynamic
 and rule signals rather than relying on any one.

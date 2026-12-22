@@ -36,9 +36,9 @@ push() { podman machine ssh "$VM" -- "sudo tee $1 >/dev/null"; }  # stdin -> fil
 # and lets Linux processes launch Windows .exe files (WSLInterop). Either would
 # hand an escaped sample the host, so both are fatal.
 shares="$(ssh 'findmnt -rn -o TARGET,FSTYPE -t virtiofs,9p,drvfs,cifs,smb3,nfs,nfs4 2>/dev/null || true' | tr -d '\r')"
-[ -z "$shares" ] || die "VM '$VM' can see host folders from inside: $(echo "$shares" | tr '\n' ' ')-- on Windows use the Hyper-V provider, not WSL (see docs/SANDBOX.md)"
+[ -z "$shares" ] || die "VM '$VM' can see host folders from inside: $(echo "$shares" | tr '\n' ' ')-- on Windows use the Hyper-V provider, not WSL (see docs/sandbox/setup-windows.md)"
 ssh 'ls /proc/sys/fs/binfmt_misc/ 2>/dev/null' | tr -d '\r' | grep -qi '^WSLInterop' \
-  && die "VM '$VM' has WSL interop (it can launch Windows programs). Use the Hyper-V provider (see docs/SANDBOX.md)."
+  && die "VM '$VM' has WSL interop (it can launch Windows programs). Use the Hyper-V provider (see docs/sandbox/setup-windows.md)."
 
 # ---- 2. VM kernel hardening (persisted sysctls) -----------------------------
 say "hardening VM kernel"

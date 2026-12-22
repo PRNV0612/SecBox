@@ -11,3 +11,7 @@ web/node_modules/
 secbox/web/static/
 .DS_Store
 *.tsbuildinfo
+site/node_modules/
+site/build/
+site/.docusaurus/
+site/static/demo-app/

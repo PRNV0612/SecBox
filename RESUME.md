@@ -1,12 +1,12 @@
 # SecBox — project status (Stages 1–5 COMPLETE, 2026-12-20)
 
 All stages are implemented, trained, evaluated and tested (70 unit tests pass).
-Results are in `EVALUATION.md` and `models/*.json`. The
+Results are in `docs/results.md` and `models/*.json`. The
 historical resume notes below are kept for reference.
 
-## Final results (see EVALUATION.md)
+## Final results (see docs/results.md)
 - PE (EMBOD): LightGBM acc 0.986, ROC-AUC 0.999, det@1%FPR 0.981; feature-drift check passed.
-- ELF static: LightGBM AUC 0.995 (easy-dataset caveat documented).
+- ELF static (re-evaluated 2026-12-22, leave-one-family-out): RandomForest AUC 0.982, det@1%FPR 0.874, 0 FP; misses unseen families lightaidra/pnscan. Earlier LightGBM AUC 0.995 was a 1-tree model on a one-family test set (fixed).
 - Dynamic: GBT+BiLSTM 1.0 on random split (optimistic); leave-one-family-out is the honest
   metric — recon generalises poorly (AUC 0.31), others 0.84–1.0.
 - Sandbox: gVisor 0.11s/10.3MB vs crun 0.09s/0.7MB startup/footprint; static PE 75ms / ELF 30ms.
@@ -16,7 +16,7 @@ historical resume notes below are kept for reference.
 ## Remaining / optional
 - Exact EMBER feature-drift vs LIEF 0.9 in an x86 container: deferred; we validated alignment
   indirectly (EMBOD-trained model scores locally-extracted benign PEs ~0.004). Good enough.
-- Stronger optimization-based (RL) adversarial attacks: noted as future work in EVALUATION.md.
+- Stronger optimization-based (RL) adversarial attacks: noted as future work in docs/results.md.
 
 ---
 ## Historical note (paused 2026-12-18, since resumed and finished)
@@ -31,8 +31,8 @@ historical resume notes below are kept for reference.
 - Fusion/verdict (`secbox/verdict.py`), CLI `scan`/`static`, README, requirements.
 
 **Trained models saved in `models/`:**
-- `elf_lightgbm.joblib`, `elf_randomforest.joblib` (+ `elf_metrics.json`: LGBM acc 0.991, AUC 0.995,
-  det@1%FPR 1.0 — easy/homogeneous dataset, note the caveat).
+- `elf_lightgbm.joblib`, `elf_randomforest.joblib` (+ `elf_metrics.json`: leave-one-family-out;
+  RandomForest is the shipped ELF model, AUC 0.982, det@1%FPR 0.874).
 - `dynamic_lightgbm.joblib`, `dynamic_randomforest.joblib` (GBT trained; **metrics JSON not written**
   because the BiLSTM step was interrupted — re-run `train_dynamic.py` to finish BiLSTM + metrics).
 
@@ -52,7 +52,7 @@ historical resume notes below are kept for reference.
    → `models/adversarial_metrics.json` (baseline vs hardened evasion).
 4. **Stage 4 differential re-run**: gVisor-vs-crun detonation diff for evasion detection — NOT yet built.
 5. **Stage 5 benchmark**: `python scripts/benchmark.py` → `models/benchmark.json` (startup/mem/CPU).
-6. **Write `EVALUATION.md`** from the JSON metric files.
+6. **Write `docs/results.md`** from the JSON metric files.
 7. Optional: EMBER exact feature-drift vs LIEF 0.9 (deferred — needs old LIEF in an x86 container).
 
 ## Operational notes

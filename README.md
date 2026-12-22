@@ -3,6 +3,10 @@
 An efficient, lightweight malware-analysis framework with defenses for recent
 (2024–2025) attack vectors.
 
+**[Website & documentation](https://prnv0612.github.io/SecBox/)** ·
+**[Live demo](https://prnv0612.github.io/SecBox/demo)** ·
+**[Get started](https://prnv0612.github.io/SecBox/docs/getting-started/get-the-code)**
+
 SecBox is a containerized hybrid malware-analysis framework:
 
 - **Static analysis** of Windows PE and Linux ELF files (EMBER-compatible PE
@@ -65,58 +69,40 @@ secbox/ml/         metrics, training-time helpers, prediction
 secbox/verdict.py  fusion of static + dynamic + rules into a verdict
 secbox/web/        local web API (FastAPI) serving the static-analysis UI
 web/               UI source (React + TypeScript + Vite)
-docs/              setup and usage guides
+docs/              documentation (rendered by the website)
+site/              the website (Docusaurus)
 sandbox/           VM provisioning, runner image, sinkhole, escape audit
 rules/             SecBox YARA rules + YARA-Forge core pack
 scripts/           dataset building, model training, adversarial study, benchmarks
 tests/             unit tests (no VM required)
-models/            trained models + metrics JSON
+models/            metrics JSON; trained models are downloaded here
 ```
 
-## Setup
+## Quick start
+
+Full instructions for macOS and Windows: **[Get started](https://prnv0612.github.io/SecBox/docs/getting-started/get-the-code)**
+(the same pages are in [`docs/`](docs/intro.md)).
 
 ```bash
-uv venv .venv --python 3.12
-uv pip install --python .venv/bin/python -r requirements.txt   # or the libs below
-```
-Libraries: `lief capstone yara-python py-tlsh numpy scikit-learn lightgbm torch pandas pyarrow joblib kagglehub`,
-plus `fastapi uvicorn python-multipart` for the web UI.
-
-Sandbox (macOS + Podman; Windows via Hyper-V, untested). **Full guide:
-[docs/SANDBOX.md](docs/SANDBOX.md).**
-```bash
-sandbox/create_vm.sh            # dedicated VM, no host mounts
-podman machine start secbox-vm
-sandbox/vm_setup.sh             # gVisor + hardening + escape audit
-python -c "from secbox.dynamic.runner import Sandbox; Sandbox().build_image('sandbox/runner')"
-sandbox/sinkhole/start_sinkhole.sh
+git clone https://github.com/PRNV0612/SecBox.git
+cd SecBox
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/download_models.py        # trained models, checksum-verified
+.venv/bin/python scripts/download_yara_rules.py    # YARA-Forge core rules
+(cd web && npm install && npm run build)           # web UI (needs Node.js 22+)
+.venv/bin/python -m secbox.web                     # open http://localhost:8765
 ```
 
-## Usage
-
-### Web UI (static analysis)
-
-A local page for dropping in a PE or ELF file and reading the verdict, structure,
-imports, strings, YARA matches and entropy. Files are analysed in memory and never
-executed or stored. **Guide: [docs/WEB_UI.md](docs/WEB_UI.md).**
+Scan from the terminal:
 
 ```bash
-cd web && npm install && npm run build && cd ..   # once (needs Node.js 22+)
-python -m secbox.web                               # then open http://localhost:8765
+python -m secbox.cli scan sample.exe                 # static analysis + ML verdict
+python -m secbox.cli scan sample.elf --detonate      # + run it in the sandbox
 ```
 
-### Command line
-
-```bash
-# static analysis only
-python -m secbox.cli static sample.exe
-
-# full analysis + ML verdict
-python -m secbox.cli scan sample.exe
-
-# ELF with dynamic detonation in the sandbox
-python -m secbox.cli scan sample.elf --detonate
-```
+The sandbox needs a dedicated Podman VM:
+[macOS](docs/sandbox/setup-macos.md) · [Windows](docs/sandbox/setup-windows.md).
 
 ## Datasets
 
@@ -129,7 +115,7 @@ python -m secbox.cli scan sample.elf --detonate
   behaviour patterns (ransomware, C2, persistence, miner, evasion, recon). The
   dynamic model detects *behaviour patterns*, not real malware binaries.
 
-See `EVALUATION.md` for measured results.
+Measured results: [docs/results.md](docs/results.md).
 
 ## Tests
 
@@ -143,7 +129,9 @@ sandbox/escape_audit.sh            # sandbox containment (needs secbox-vm)
 
 | | |
 |---|---|
-| [docs/WEB_UI.md](docs/WEB_UI.md) | Install, run and use the static-analysis web UI |
-| [docs/SANDBOX.md](docs/SANDBOX.md) | Set up and use the detonation sandbox on macOS and Windows |
-| [CONCEPTS.md](CONCEPTS.md) | The engineering ideas and design choices, in plain English |
-| [EVALUATION.md](EVALUATION.md) | Measured results |
+| [Get the code](docs/getting-started/get-the-code.md) · [Install](docs/getting-started/install.md) · [Models](docs/getting-started/models.md) | Clone from GitHub, install, download models |
+| [Static analysis UI](docs/static-analysis/web-ui.md) · [CLI](docs/static-analysis/cli.md) · [Reports](docs/static-analysis/reports.md) · [API](docs/static-analysis/api.md) | Scanning files without running them |
+| [Sandbox](docs/sandbox/overview.md) | Setting up and using the detonation sandbox |
+| [How it works](docs/concepts/how-it-works.md) · [Design choices](docs/concepts/design-choices.md) | The ideas, in plain English, and why each tool was chosen |
+| [Results](docs/results.md) | Measured accuracy, robustness and performance |
+| [Contributing](docs/contributing.md) | Forks, branches, pull requests |

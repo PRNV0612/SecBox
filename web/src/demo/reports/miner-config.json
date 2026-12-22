@@ -1,0 +1,73 @@
+{
+ "file": {
+  "name": "miner-config-test.txt",
+  "size": 349,
+  "type": "unknown",
+  "hash": {
+   "md5": "bdd94bb6cf3648d28b7558e52aeb2fad",
+   "sha1": "8c481c259b94368c8103389df0aab9613c7a78cb",
+   "sha256": "4bfae4ec71c52144d9d909e2f61ae564a25f40b92ba60165a1dfe48d4114347e",
+   "tlsh": "T1C8E0C02D3F1A89030181828461551E16B03DB104B58ACDC193DE404E39086D574C87C8"
+  },
+  "entropy": 5.2777
+ },
+ "iocs": {
+  "urls": [
+   "http://update.example.net/payload.bin",
+   "https://cdn.example.org/<img"
+  ],
+  "ipv4": [
+   "203.0.113.17",
+   "198.51.100.42"
+  ],
+  "registry": [
+   "HKEY_"
+  ],
+  "stratum": [
+   "stratum+tcp://"
+  ]
+ },
+ "yara": [
+  {
+   "rule": "SECBOX_Cryptominer",
+   "source": "secbox",
+   "severity": "high",
+   "description": "Cryptocurrency miner configuration strings",
+   "attack": "T1496",
+   "author": ""
+  }
+ ],
+ "timing_ms": {
+  "static": 0.35
+ },
+ "verdict": {
+  "label": "malicious",
+  "score": 0.85,
+  "components": {
+   "static_ml": null,
+   "dynamic_ml": null,
+   "rule_floor": 0.85
+  },
+  "reasons": [
+   "YARA:SECBOX_Cryptominer(high)"
+  ],
+  "models_available": false
+ },
+ "entropy_profile": {
+  "chunk_size": 256,
+  "values": [
+   4.898,
+   5.32
+  ]
+ },
+ "caveats": [
+  {
+   "level": "info",
+   "text": "Not a PE or ELF file. Only hashes, entropy, strings/IOCs and YARA were run; there is no ML verdict."
+  },
+  {
+   "level": "info",
+   "text": "Static analysis only: the file was not executed. Behaviour hidden until runtime (droppers, packed payloads) is not visible here."
+  }
+ ]
+}

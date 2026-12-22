@@ -1,0 +1,6 @@
+SecBox UI test fixture - plain text, not a program.
+{"url": "stratum+tcp://pool.example.com:3333", "algo": "randomx", "user": "test"}
+fallback http://update.example.net/payload.bin
+beacon https://cdn.example.org/<img src=x onerror=alert(1)>/index
+c2 203.0.113.17 and 198.51.100.42
+note <script>alert("xss")</script> HKEY_LOCAL_MACHINE\Software\Test

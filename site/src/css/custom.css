@@ -1,0 +1,59 @@
+/* SecBox site theme: matches the SecBox app (blue accent on near-black). */
+
+:root {
+  --ifm-color-primary: #1f6feb;
+  --ifm-color-primary-dark: #1a63d4;
+  --ifm-color-primary-darker: #185ec8;
+  --ifm-color-primary-darkest: #144da5;
+  --ifm-color-primary-light: #3a81ee;
+  --ifm-color-primary-lighter: #478af0;
+  --ifm-color-primary-lightest: #6da2f3;
+  --ifm-code-font-size: 92%;
+  --ifm-font-family-base: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ifm-heading-font-weight: 700;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+  --sb-bad: #cf222e;
+  --sb-warn: #9a6700;
+  --sb-good: #1a7f37;
+  --sb-card: #ffffff;
+  --sb-card-border: #dbe2ea;
+  --sb-muted: #5a6878;
+  --sb-soft: #f0f3f7;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #4c9eff;
+  --ifm-color-primary-dark: #2b8cff;
+  --ifm-color-primary-darker: #1a83ff;
+  --ifm-color-primary-darkest: #006be6;
+  --ifm-color-primary-light: #6db0ff;
+  --ifm-color-primary-lighter: #7db9ff;
+  --ifm-color-primary-lightest: #add3ff;
+  --ifm-background-color: #0b0f14;
+  --ifm-background-surface-color: #121821;
+  --ifm-navbar-background-color: rgba(18, 24, 33, 0.92);
+  --ifm-footer-background-color: #0e131a;
+  --ifm-toc-border-color: #243142;
+  --ifm-color-emphasis-200: #243142;
+  --ifm-color-emphasis-300: #2c3a4d;
+  --ifm-code-background: #18212c;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.08);
+  --sb-bad: #ff6b6b;
+  --sb-warn: #f2b84b;
+  --sb-good: #3fcf8e;
+  --sb-card: #121821;
+  --sb-card-border: #243142;
+  --sb-muted: #8d9aab;
+  --sb-soft: #18212c;
+}
+
+.navbar { backdrop-filter: blur(8px); }
+.footer--dark { --ifm-footer-background-color: #0e131a; }
+
+/* readable tables in docs */
+.markdown table { display: table; width: 100%; }
+.markdown table th { white-space: nowrap; }
+
+/* callout used in docs for "untested" warnings */
+.theme-admonition { border-radius: 10px; }

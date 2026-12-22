@@ -100,7 +100,7 @@ def caveats(report: dict) -> list[dict]:
                     "strings/IOCs and YARA were run; there is no ML verdict."})
     elif not models.get(ftype):
         out.append({"level": "warn", "text": f"No trained {ftype.upper()} model is installed, "
-                    "so there is no ML score. See docs/WEB_UI.md to train or install models."})
+                    "so there is no ML score. Run: python scripts/download_models.py"})
     if ftype == "pe" and not report.get("pe", {}).get("parsed", True):
         out.append({"level": "warn", "text": "The PE structure could not be fully parsed. "
                     "Malformed headers are common in packed or tampered files."})
