@@ -1,0 +1,4 @@
+# keep shell scripts runnable on Windows checkouts (Git would otherwise convert to CRLF)
+*.sh text eol=lf
+Containerfile text eol=lf
+*.yar text eol=lf

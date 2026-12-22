@@ -6,3 +6,8 @@ __pycache__/
 *.pyc
 rules/yara-forge/
 rules/*.compiled
+.claude/
+web/node_modules/
+secbox/web/static/
+.DS_Store
+*.tsbuildinfo

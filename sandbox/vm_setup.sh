@@ -16,16 +16,29 @@ say() { printf '\033[1;36m[secbox]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[secbox] FATAL:\033[0m %s\n' "$*" >&2; exit 1; }
 
 command -v podman >/dev/null || die "podman not found on host"
+# python3 on macOS/Linux; on Windows (Git Bash) it is usually `python` or `py`
+PY="$(command -v python3 || command -v python || command -v py || true)"
+[ -n "$PY" ] || die "python not found on host"
 podman machine inspect "$VM" >/dev/null 2>&1 || die "VM '$VM' does not exist; create it with sandbox/create_vm.sh"
 
 # ---- 1. refuse to provision a VM that can see the host filesystem ------------
-mounts="$(podman machine inspect "$VM" | python3 -c 'import json,sys;d=json.load(sys.stdin)[0];print(d.get("Mounts") or "")')"
+mounts="$(podman machine inspect "$VM" | "$PY" -c 'import json,sys;d=json.load(sys.stdin)[0];print(d.get("Mounts") or "")' | tr -d '\r')"
 [ -z "$mounts" ] || die "VM '$VM' has host mounts: $mounts -- recreate it with --volume \"\" (sandbox/create_vm.sh)"
 
-podman machine list --format '{{.Name}} {{.Running}}' | grep -q "^$VM true" || die "start the VM first: podman machine start $VM"
+podman machine list --format '{{.Name}} {{.Running}}' | tr -d '\r' | grep -q "^$VM true" || die "start the VM first: podman machine start $VM"
 
 ssh() { podman machine ssh "$VM" -- "$@"; }
 push() { podman machine ssh "$VM" -- "sudo tee $1 >/dev/null"; }  # stdin -> file in VM
+
+# ---- 1b. check from INSIDE the VM too ---------------------------------------
+# Podman's own mount list misses shares made by the hypervisor itself. WSL2 in
+# particular always mounts Windows folders over 9p (/mnt/c, /usr/lib/wsl/...)
+# and lets Linux processes launch Windows .exe files (WSLInterop). Either would
+# hand an escaped sample the host, so both are fatal.
+shares="$(ssh 'findmnt -rn -o TARGET,FSTYPE -t virtiofs,9p,drvfs,cifs,smb3,nfs,nfs4 2>/dev/null || true' | tr -d '\r')"
+[ -z "$shares" ] || die "VM '$VM' can see host folders from inside: $(echo "$shares" | tr '\n' ' ')-- on Windows use the Hyper-V provider, not WSL (see docs/SANDBOX.md)"
+ssh 'ls /proc/sys/fs/binfmt_misc/ 2>/dev/null' | tr -d '\r' | grep -qi '^WSLInterop' \
+  && die "VM '$VM' has WSL interop (it can launch Windows programs). Use the Hyper-V provider (see docs/SANDBOX.md)."
 
 # ---- 2. VM kernel hardening (persisted sysctls) -----------------------------
 say "hardening VM kernel"

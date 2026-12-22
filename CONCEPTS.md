@@ -109,10 +109,10 @@ Think of it as nested boxes:
   - read-only filesystem (can't modify itself),
   - all Linux "capabilities" dropped (no admin powers),
   - `no-new-privileges` (can't escalate),
-  - as the `nobody` user (not root),
-  - with a **seccomp deny-list** (certain dangerous syscalls like `io_uring` and
-    `bpf` are forbidden — these are exactly the ones modern malware uses to slip
-    past monitors),
+  - as an unprivileged user (`deploy`), never root,
+  - with no access to `io_uring` or `bpf` — two syscall families modern malware
+    uses to slip past monitors. gVisor doesn't offer them to the sample, and the
+    VM kernel has them switched off as a second layer,
   - with memory/process/time limits (can't exhaust the machine),
   - with **no network**, or a fake internal network (a "sinkhole") that captures the
     malware's calls home but has no route to the real internet.

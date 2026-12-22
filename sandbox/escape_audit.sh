@@ -40,5 +40,15 @@ check "io_uring unavailable"        "blocked"    'sh -c "[ -e /proc/sys/kernel/i
 # 6. no podman socket inside
 check "no podman socket"            "no-sock"    'sh -c "ls /run/podman/podman.sock /var/run/docker.sock >/dev/null 2>&1 && echo LEAK || echo no-sock"'
 
+# 7. VM-level: even a full gVisor + container escape must land somewhere that
+#    cannot see or start anything on the host (macOS virtiofs, Windows 9p/WSL).
+vmcheck() { # name  expected-substring  command-run-directly-in-the-VM
+  local name="$1" want="$2" out; out="$(ssh "$3" 2>&1 | tr -d '\r')"
+  if echo "$out" | grep -q "$want"; then printf '  \033[32mPASS\033[0m %s\n' "$name"; pass=$((pass+1));
+  else printf '  \033[31mFAIL\033[0m %s :: got: %s\n' "$name" "$(echo "$out" | head -1)"; fail=$((fail+1)); fi
+}
+vmcheck "VM shares no host folders"  "no-shares" 'm=$(findmnt -rn -o TARGET -t virtiofs,9p,drvfs,cifs,smb3,nfs,nfs4 2>/dev/null); [ -z "$m" ] && echo no-shares || echo "LEAK $m"'
+vmcheck "VM cannot launch host programs" "no-interop" 'ls /proc/sys/fs/binfmt_misc/ 2>/dev/null | grep -qi -e WSLInterop -e rosetta && echo LEAK || echo no-interop'
+
 echo "[secbox] audit: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
