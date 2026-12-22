@@ -1,0 +1,8 @@
+.venv/
+data/
+models/*.joblib
+models/*.pt
+__pycache__/
+*.pyc
+rules/yara-forge/
+rules/*.compiled

@@ -1,0 +1,36 @@
+{
+  "lightgbm": {
+    "accuracy": 0.9912,
+    "precision": 0.8448,
+    "recall": 1.0,
+    "f1": 0.9159,
+    "roc_auc": 0.9954,
+    "detection_at_1pct_fpr": 1.0,
+    "detection_at_0.1pct_fpr": 0.3061,
+    "confusion": {
+      "tn": 1931,
+      "fp": 18,
+      "fn": 0,
+      "tp": 98
+    },
+    "n": 2047,
+    "train_s": 0.3
+  },
+  "randomforest": {
+    "accuracy": 0.9521,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 1.0,
+    "detection_at_1pct_fpr": 1.0,
+    "detection_at_0.1pct_fpr": 1.0,
+    "confusion": {
+      "tn": 1949,
+      "fp": 0,
+      "fn": 98,
+      "tp": 0
+    },
+    "n": 2047,
+    "train_s": 0.4
+  }
+}

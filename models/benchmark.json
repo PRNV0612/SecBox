@@ -1,0 +1,30 @@
+{
+  "sandbox": {
+    "crun": {
+      "startup_s_avg": 0.094,
+      "startup_s_min": 0.074,
+      "workload_s_avg": 0.166,
+      "peak_memory_mb": 0.7,
+      "runs": 8
+    },
+    "gvisor": {
+      "startup_s_avg": 0.111,
+      "startup_s_min": 0.089,
+      "workload_s_avg": 0.169,
+      "peak_memory_mb": 10.3,
+      "runs": 8
+    }
+  },
+  "static": {
+    "pe": {
+      "files": 10,
+      "total_s": 0.75,
+      "ms_per_file": 74.7
+    },
+    "elf": {
+      "files": 100,
+      "total_s": 3.0,
+      "ms_per_file": 30.0
+    }
+  }
+}

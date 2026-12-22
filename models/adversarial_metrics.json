@@ -1,0 +1,50 @@
+{
+  "clean": {
+    "accuracy": 0.9856,
+    "precision": 0.9879,
+    "recall": 0.9826,
+    "f1": 0.9853,
+    "roc_auc": 0.9988,
+    "detection_at_1pct_fpr": 0.9809,
+    "detection_at_0.1pct_fpr": 0.9237,
+    "confusion": {
+      "tn": 94328,
+      "fp": 1096,
+      "fn": 1592,
+      "tp": 89847
+    },
+    "n": 186863
+  },
+  "threshold_1pct_fpr": 0.5379,
+  "baseline_evasion": {
+    "append_overlay": 0.0251,
+    "add_strings": 0.0194,
+    "add_imports": 0.0641,
+    "add_section": 0.0177,
+    "pad_combo": 0.0777
+  },
+  "hardened_evasion": {
+    "append_overlay": 0.0039,
+    "add_strings": 0.0065,
+    "add_imports": 0.0004,
+    "add_section": 0.0003,
+    "pad_combo": 0.0
+  },
+  "hardened_clean": {
+    "accuracy": 0.9785,
+    "precision": 0.9793,
+    "recall": 0.9767,
+    "f1": 0.978,
+    "roc_auc": 0.9975,
+    "detection_at_1pct_fpr": 0.9632,
+    "detection_at_0.1pct_fpr": 0.872,
+    "confusion": {
+      "tn": 93540,
+      "fp": 1884,
+      "fn": 2133,
+      "tp": 89306
+    },
+    "n": 186863
+  },
+  "hardening_train_s": 474.5
+}

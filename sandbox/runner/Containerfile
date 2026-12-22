@@ -1,0 +1,25 @@
+# SecBox runner image: the environment a sample (or a benign scenario) detonates
+# in. Deliberately looks like a small real Linux host, not a bare sandbox, so
+# environment-profiling malware finds plausible artefacts. Built inside secbox-vm.
+FROM docker.io/library/alpine:3.20
+
+# tools the behaviour scenarios exercise (all standard, benign utilities)
+RUN apk add --no-cache bash coreutils findutils grep sed gawk tar gzip xz \
+        openssl curl wget ca-certificates sqlite busybox-extras procps \
+        file util-linux dcron python3 sudo >/dev/null
+
+# a believable non-root user + home, so the box doesn't scream "sandbox"
+RUN adduser -D -h /home/deploy -s /bin/bash deploy \
+    && mkdir -p /home/deploy/Documents /home/deploy/.config /srv/app /var/www/html \
+    && printf 'DB_HOST=db.internal\nAPP_ENV=production\n' > /srv/app/.env \
+    && mkdir -p /etc/sudoers.d \
+    && printf 'deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl\n' > /etc/sudoers.d/deploy \
+    && chown -R deploy:deploy /home/deploy
+
+# populate decoy documents the scenarios can operate on (harmless generated text)
+COPY populate_decoys.sh /usr/local/bin/populate_decoys.sh
+RUN chmod +x /usr/local/bin/populate_decoys.sh && /usr/local/bin/populate_decoys.sh
+
+WORKDIR /home/deploy
+USER deploy
+CMD ["/bin/bash"]
